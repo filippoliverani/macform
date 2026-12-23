@@ -1,0 +1,19 @@
+#!/bin/bash
+
+set -eo pipefail
+
+path="$HOME/.macform"
+
+if [ -e "$path/.git" ]; then
+  git -C "$path" pull
+else
+  git clone https://github.com/filippoliverani/macform.git "$path"
+fi
+
+ln -sf "$path/Brewfile" ~/.Brewfile
+xcode-select --install || true
+bash "$path/install" </dev/null
+
+for repo in dotfiles zshell determinal simsalavim turbomux; do
+  curl -fsSL "https://raw.githubusercontent.com/filippoliverani/$repo/master/bootstrap" | bash
+done
